@@ -1,0 +1,756 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تنصيب بوت يوري</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #4b1f4f;
+    --ink-soft: #6b2e63;
+    --muted: #7a4a74;
+    --line: #f4dcea;
+    --line-strong: #e7c3dd;
+    --bg: #fdf5fa;
+    --card: #ffffff;
+    --accent: #b5179e;
+    --accent-strong: #9c1489;
+    --danger: #b0004f;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body { height: 100%; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  .shell {
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    padding: 32px 20px;
+  }
+
+  .card {
+    width: 100%;
+    max-width: 960px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    overflow: visible;
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    box-shadow: 0 1px 2px rgba(122, 46, 110, 0.05), 0 14px 40px rgba(122, 46, 110, 0.10);
+    animation: rise 0.5s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  }
+
+  .panel {
+    padding: 44px 46px;
+    border-radius: 18px 0 0 18px;
+  }
+
+  .eyebrow {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    color: var(--muted);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 5px 12px;
+    margin-bottom: 18px;
+  }
+
+  h1 {
+    margin: 0 0 10px;
+    font-size: 34px;
+    line-height: 1.25;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .lead {
+    margin: 0 0 30px;
+    font-size: 16px;
+    line-height: 1.8;
+    color: var(--ink-soft);
+    max-width: 46ch;
+  }
+
+  label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 9px;
+  }
+
+  .field {
+    position: relative;
+    display: flex;
+    gap: 10px;
+    align-items: stretch;
+  }
+
+  .country-btn {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 14px;
+    min-width: 118px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink);
+    background: #fff;
+    border: 1.5px solid var(--line-strong);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: border-color 0.18s ease, background 0.18s ease;
+  }
+
+  .country-btn:hover { border-color: #cf9ec4; background: #fdf1f9; }
+
+  .country-btn:focus-visible {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(181, 23, 158, 0.16);
+  }
+
+  .flag {
+    width: 22px;
+    height: 16px;
+    border-radius: 3px;
+    object-fit: cover;
+    box-shadow: 0 0 0 1px rgba(122, 46, 110, 0.14);
+    flex: 0 0 auto;
+  }
+
+  .dial {
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-soft);
+  }
+
+  .caret {
+    width: 0;
+    height: 0;
+    border-inline-start: 4px solid transparent;
+    border-inline-end: 4px solid transparent;
+    border-top: 5px solid var(--muted);
+    margin-inline-start: auto;
+  }
+
+  input[type="tel"] {
+    flex: 1 1 auto;
+    min-width: 0;
+    width: 100%;
+    padding: 15px 16px;
+    font-family: inherit;
+    font-size: 18px;
+    color: var(--ink);
+    background: #fff;
+    border: 1.5px solid var(--line-strong);
+    border-radius: 12px;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+  }
+
+  input[type="tel"]::placeholder { color: #b891ae; }
+
+  input[type="tel"]:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(181, 23, 158, 0.16);
+  }
+
+  .pop {
+    position: absolute;
+    z-index: 20;
+    inset-inline: 0;
+    top: calc(100% + 8px);
+    background: #fff;
+    border: 1.5px solid var(--line-strong);
+    border-radius: 14px;
+    box-shadow: 0 12px 32px rgba(122, 46, 110, 0.16);
+    overflow: hidden;
+    animation: rise 0.18s ease both;
+  }
+
+  .pop-search {
+    width: 100%;
+    padding: 13px 15px;
+    font-family: inherit;
+    font-size: 15px;
+    color: var(--ink);
+    background: #fff;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .pop-search:focus { outline: none; background: #fff9fd; }
+
+  .pop-list {
+    list-style: none;
+    margin: 0;
+    padding: 6px;
+    max-height: 292px;
+    overflow-y: auto;
+  }
+
+  .pop-list li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    font-size: 14.5px;
+    color: var(--ink-soft);
+    cursor: pointer;
+  }
+
+  .pop-list li[aria-selected="true"] { background: #fdf1f9; color: var(--ink); font-weight: 600; }
+  .pop-list li:hover, .pop-list li.is-active { background: #fdf1f9; }
+  .pop-list li .name { flex: 1 1 auto; }
+  .pop-list li .pop-code { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 13.5px; }
+  .pop-empty { padding: 16px 12px; font-size: 14px; color: var(--muted); text-align: center; }
+
+  .hint {
+    margin: 10px 0 22px;
+    font-size: 13px;
+    color: var(--muted);
+    min-height: 20px;
+  }
+
+  .hint b {
+    font-weight: 600;
+    color: var(--ink-soft);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .btn {
+    width: 100%;
+    padding: 16px 22px;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    color: #fff;
+    background: var(--accent);
+    border: 1.5px solid var(--accent);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: background 0.18s ease, transform 0.12s ease, opacity 0.18s ease;
+  }
+
+  .btn:hover { background: var(--accent-strong); border-color: var(--accent-strong); }
+  .btn:active { transform: translateY(1px); }
+  .btn[disabled] { background: #dcb9d4; border-color: #dcb9d4; cursor: progress; }
+
+  .btn-ghost {
+    width: auto;
+    padding: 11px 18px;
+    font-size: 14px;
+    color: var(--ink);
+    background: #fff;
+    border: 1.5px solid var(--line-strong);
+  }
+
+  .btn-ghost:hover { background: #fdf1f9; border-color: #cf9ec4; }
+
+  .error {
+    margin: 14px 0 0;
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--danger);
+    animation: rise 0.25s ease both;
+  }
+
+  .result {
+    margin-top: 26px;
+    padding: 20px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: #fff9fd;
+    animation: rise 0.35s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  }
+
+  .result-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  .result-head .label { font-weight: 600; color: var(--ink); font-size: 14px; }
+
+  .code-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .code {
+    flex: 1;
+    display: block;
+    padding: 14px 16px;
+    font-family: ui-monospace, "SF Mono", "Menlo", "Consolas", monospace;
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-align: center;
+    color: var(--ink);
+    background: #fff;
+    border: 1.5px solid var(--line-strong);
+    border-radius: 10px;
+  }
+
+  .result-note {
+    margin: 14px 0 0;
+    font-size: 13.5px;
+    line-height: 1.75;
+    color: var(--muted);
+  }
+
+  .steps {
+    list-style: none;
+    counter-reset: step;
+    margin: 30px 0 0;
+    padding: 24px 0 0;
+    border-top: 1px solid var(--line);
+    display: grid;
+    gap: 12px;
+  }
+
+  .steps li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 14.5px;
+    color: var(--ink-soft);
+  }
+
+  .steps li::before {
+    counter-increment: step;
+    content: counter(step, arabic-indic);
+    flex: 0 0 auto;
+    width: 26px;
+    height: 26px;
+    display: grid;
+    place-items: center;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink);
+    background: #fff;
+    border: 1px solid var(--line-strong);
+    border-radius: 50%;
+  }
+
+  .visual {
+    position: relative;
+    background: #6e2a63;
+    min-height: 100%;
+    overflow: hidden;
+    border-radius: 0 18px 18px 0;
+  }
+
+  .visual img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 30%;
+    display: block;
+    opacity: 0;
+    animation: fade 1.1s ease 0.1s forwards;
+    transition: transform 0.6s ease;
+  }
+
+  .visual:hover img { transform: scale(1.03); }
+
+  .visual::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(110, 42, 99, 0.18);
+    pointer-events: none;
+  }
+
+  .badge {
+    position: absolute;
+    z-index: 1;
+    inset-inline-start: 16px;
+    bottom: 16px;
+    padding: 7px 13px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: #fff;
+    background: rgba(91, 30, 79, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 999px;
+  }
+
+  .foot {
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .foot a {
+    color: var(--ink-soft);
+    text-decoration: none;
+    border-bottom: 1px solid var(--line-strong);
+    padding-bottom: 1px;
+  }
+
+  .foot a:hover { color: var(--ink); border-color: var(--ink); }
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  @keyframes fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @media (max-width: 860px) {
+    .card { grid-template-columns: 1fr; }
+    .panel { border-radius: 18px 18px 0 0; padding: 30px 22px; }
+    .visual { order: -1; min-height: 210px; max-height: 210px; border-radius: 18px 18px 0 0; }
+    h1 { font-size: 26px; }
+    .code { font-size: 22px; letter-spacing: 0.1em; }
+    .country-btn { min-width: 104px; padding: 0 11px; font-size: 14px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<main class="shell">
+  <section class="card">
+    <div class="panel">
+      <span class="eyebrow">تنصيب</span>
+      <h1>بوت يوري</h1>
+      <p class="lead">اكتب رقم الواتساب، والموقع يطلّعلك كود ربط تكتبه على طول من التطبيق.</p>
+
+      <form id="form" novalidate>
+        <label for="phone">رقم الواتساب</label>
+
+        <div class="field">
+          <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" spellcheck="false" placeholder="1064519768" dir="ltr">
+          <button type="button" class="country-btn" id="countryBtn" aria-haspopup="listbox" aria-expanded="false" aria-label="اختيار الدولة">
+            <img class="flag" id="countryFlag" src="https://flagcdn.com/w40/eg.png" alt="EG" width="22" height="16" loading="lazy">
+            <span class="dial" id="countryDial" dir="ltr">+20</span>
+            <span class="caret"></span>
+          </button>
+
+          <div class="pop" id="pop" hidden>
+            <input class="pop-search" id="popSearch" type="search" placeholder="ابحث باسم الدولة أو رمزها" autocomplete="off">
+            <ul class="pop-list" id="popList" role="listbox" aria-label="الدول"></ul>
+          </div>
+        </div>
+
+        <p class="hint" id="hint">هيتبعت بالصيغة: <b id="clean" dir="ltr">—</b></p>
+        <button class="btn" id="submit" type="submit">اطلب كود الربط</button>
+        <p class="error" id="error" role="alert" hidden></p>
+      </form>
+
+      <section class="result" id="result" hidden aria-live="polite">
+        <div class="result-head">
+          <span class="label">كود الربط</span>
+          <span>صلاحية ٣ دقايق</span>
+        </div>
+        <div class="code-row">
+          <output class="code" id="code" dir="ltr">—</output>
+          <button class="btn btn-ghost" id="copy" type="button">نسخ</button>
+        </div>
+        <p class="result-note">اكتب الكود في واتساب: الأجهزة المرتبطة ← ربط جهاز ← ربط برقم الهاتف.</p>
+      </section>
+
+      <ol class="steps">
+        <li>افتح واتساب على الرقم</li>
+        <li>الأجهزة المرتبطة</li>
+        <li>ربط جهاز</li>
+        <li>ربط برقم الهاتف</li>
+        <li>اكتب الكود</li>
+      </ol>
+    </div>
+
+    <div class="visual">
+      <img src="https://pomf2.lain.la/f/r938anqj.jpg" alt="">
+      <span class="badge">بوت يوري</span>
+    </div>
+  </section>
+
+  <footer class="foot">بوت يوري — <a href="https://t.me/Johhan_Nv" target="_blank" rel="noreferrer">القناة</a></footer>
+</main>
+
+<script>
+  const COUNTRIES = [["Kosovo","XK","383","Kosovo"],["آيسلندا","IS","354","Iceland"],["أذربيجان","AZ","994","Azerbaijan"],["أرمينيا","AM","374","Armenia"],["أروبا","AW","297","Aruba"],["أستراليا","AU","61","Australia"],["أفغانستان","AF","93","Afghanistan"],["ألبانيا","AL","355","Albania"],["ألمانيا","DE","49","Germany"],["أنتيغوا وبربودا","AG","1268","Antigua and Barbuda"],["أندورا","AD","376","Andorra"],["أنغولا","AO","244","Angola"],["أنغويلا","AI","1264","Anguilla"],["أورغواي","UY","598","Uruguay"],["أوزبكستان","UZ","998","Uzbekistan"],["أوغندا","UG","256","Uganda"],["أوكرانيا","UA","380","Ukraine"],["أيرلندا","IE","353","Ireland"],["إثيوبيا","ET","251","Ethiopia"],["إريتريا","ER","291","Eritrea"],["إسبانيا","ES","34","Spain"],["إستونيا","EE","372","Estonia"],["إسرائيل","IL","972","Israel"],["إسواتيني","SZ","268","Eswatini"],["إندونيسيا","ID","62","Indonesia"],["إيران","IR","98","Iran"],["إيطاليا","IT","39","Italy"],["الأراضي الفلسطينية","PS","970","Palestine"],["الأرجنتين","AR","54","Argentina"],["الأردن","JO","962","Jordan"],["الأقاليم الجنوبية الفرنسية","TF","262","French Southern and Antarctic Lands"],["الإقليم البريطاني في المحيط الهندي","IO","246","British Indian Ocean Territory"],["الإكوادور","EC","593","Ecuador"],["الإمارات العربية المتحدة","AE","971","United Arab Emirates"],["البحرين","BH","973","Bahrain"],["البرازيل","BR","55","Brazil"],["البرتغال","PT","351","Portugal"],["البوسنة والهرسك","BA","387","Bosnia and Herzegovina"],["التشيك","CZ","420","Czechia"],["الجبل الأسود","ME","382","Montenegro"],["الجزائر","DZ","213","Algeria"],["الدانمرك","DK","45","Denmark"],["الرأس الأخضر","CV","238","Cape Verde"],["السلفادور","SV","503","El Salvador"],["السنغال","SN","221","Senegal"],["السودان","SD","249","Sudan"],["السويد","SE","46","Sweden"],["الصومال","SO","252","Somalia"],["الصين","CN","86","China"],["العراق","IQ","964","Iraq"],["الغابون","GA","241","Gabon"],["الفلبين","PH","63","Philippines"],["الكاميرون","CM","237","Cameroon"],["الكونغو - برازافيل","CG","242","Congo"],["الكونغو - كينشاسا","CD","243","DR Congo"],["الكويت","KW","965","Kuwait"],["المغرب","MA","212","Morocco"],["المكسيك","MX","52","Mexico"],["المملكة العربية السعودية","SA","966","Saudi Arabia"],["المملكة المتحدة","GB","44","United Kingdom"],["النرويج","NO","47","Norway"],["النمسا","AT","43","Austria"],["النيجر","NE","227","Niger"],["الهند","IN","91","India"],["الولايات المتحدة","US","1","United States"],["اليابان","JP","81","Japan"],["اليمن","YE","967","Yemen"],["اليونان","GR","30","Greece"],["بابوا غينيا الجديدة","PG","675","Papua New Guinea"],["باراغواي","PY","595","Paraguay"],["باكستان","PK","92","Pakistan"],["بالاو","PW","680","Palau"],["بربادوس","BB","1246","Barbados"],["برمودا","BM","1441","Bermuda"],["بروناي","BN","673","Brunei"],["بلجيكا","BE","32","Belgium"],["بلغاريا","BG","359","Bulgaria"],["بليز","BZ","501","Belize"],["بنغلاديش","BD","880","Bangladesh"],["بنما","PA","507","Panama"],["بنين","BJ","229","Benin"],["بوتان","BT","975","Bhutan"],["بوتسوانا","BW","267","Botswana"],["بورتوريكو","PR","1787","Puerto Rico"],["بوركينا فاسو","BF","226","Burkina Faso"],["بوروندي","BI","257","Burundi"],["بولندا","PL","48","Poland"],["بوليفيا","BO","591","Bolivia"],["بولينيزيا الفرنسية","PF","689","French Polynesia"],["بيرو","PE","51","Peru"],["بيلاروس","BY","375","Belarus"],["تايلاند","TH","66","Thailand"],["تايوان","TW","886","Taiwan"],["تركمانستان","TM","993","Turkmenistan"],["تركيا","TR","90","Türkiye"],["ترينيداد وتوباغو","TT","1868","Trinidad and Tobago"],["تشاد","TD","235","Chad"],["تشيلي","CL","56","Chile"],["تنزانيا","TZ","255","Tanzania"],["توغو","TG","228","Togo"],["توفالو","TV","688","Tuvalu"],["توكيلو","TK","690","Tokelau"],["تونس","TN","216","Tunisia"],["تونغا","TO","676","Tonga"],["تيمور - ليشتي","TL","670","Timor-Leste"],["جامايكا","JM","1876","Jamaica"],["جبل طارق","GI","350","Gibraltar"],["جزر البهاما","BS","1242","Bahamas"],["جزر القمر","KM","269","Comoros"],["جزر المارتينيك","MQ","596","Martinique"],["جزر المالديف","MV","960","Maldives"],["جزر الولايات المتحدة النائية","UM","1808","United States Minor Outlying Islands"],["جزر بيتكيرن","PN","64","Pitcairn Islands"],["جزر توركس وكايكوس","TC","1649","Turks and Caicos Islands"],["جزر سليمان","SB","677","Solomon Islands"],["جزر فارو","FO","298","Faroe Islands"],["جزر فوكلاند","FK","500","Falkland Islands"],["جزر فيرجن البريطانية","VG","1284","British Virgin Islands"],["جزر فيرجن التابعة للولايات المتحدة","VI","1340","United States Virgin Islands"],["جزر كايمان","KY","1345","Cayman Islands"],["جزر كوك","CK","682","Cook Islands"],["جزر كوكوس (كيلينغ)","CC","61","Cocos (Keeling) Islands"],["جزر مارشال","MH","692","Marshall Islands"],["جزر ماريانا الشمالية","MP","1670","Northern Mariana Islands"],["جزر والس وفوتونا","WF","681","Wallis and Futuna"],["جزيرة بوفيه","BV","47","Bouvet Island"],["جزيرة كريسماس","CX","61","Christmas Island"],["جزيرة مان","IM","44","Isle of Man"],["جزيرة نورفولك","NF","672","Norfolk Island"],["جمهورية أفريقيا الوسطى","CF","236","Central African Republic"],["جمهورية الدومينيكان","DO","1809","Dominican Republic"],["جنوب أفريقيا","ZA","27","South Africa"],["جنوب السودان","SS","211","South Sudan"],["جورجيا","GE","995","Georgia"],["جورجيا الجنوبية وجزر ساندويتش الجنوبية","GS","500","South Georgia"],["جيبوتي","DJ","253","Djibouti"],["جيرسي","JE","44","Jersey"],["دومينيكا","DM","1767","Dominica"],["رواندا","RW","250","Rwanda"],["روسيا","RU","7","Russia"],["رومانيا","RO","40","Romania"],["روينيون","RE","262","Réunion"],["زامبيا","ZM","260","Zambia"],["زيمبابوي","ZW","263","Zimbabwe"],["ساحل العاج","CI","225","Ivory Coast"],["ساموا","WS","685","Samoa"],["ساموا الأمريكية","AS","1684","American Samoa"],["سان بارتليمي","BL","590","Saint Barthélemy"],["سان بيير ومكويلون","PM","508","Saint Pierre and Miquelon"],["سان مارتن","MF","590","Saint Martin"],["سان مارينو","SM","378","San Marino"],["سانت فنسنت وجزر غرينادين","VC","1784","Saint Vincent and the Grenadines"],["سانت كيتس ونيفيس","KN","1869","Saint Kitts and Nevis"],["سانت لوسيا","LC","1758","Saint Lucia"],["سانت مارتن","SX","1721","Sint Maarten"],["سانت هيلينا","SH","290","Saint Helena, Ascension and Tristan da Cunha"],["ساو تومي وبرينسيبي","ST","239","São Tomé and Príncipe"],["سريلانكا","LK","94","Sri Lanka"],["سفالبارد وجان ماين","SJ","4779","Svalbard and Jan Mayen"],["سلوفاكيا","SK","421","Slovakia"],["سلوفينيا","SI","386","Slovenia"],["سنغافورة","SG","65","Singapore"],["سوريا","SY","963","Syria"],["سورينام","SR","597","Suriname"],["سويسرا","CH","41","Switzerland"],["سيراليون","SL","232","Sierra Leone"],["سيشل","SC","248","Seychelles"],["صربيا","RS","381","Serbia"],["طاجيكستان","TJ","992","Tajikistan"],["عُمان","OM","968","Oman"],["غامبيا","GM","220","Gambia"],["غانا","GH","233","Ghana"],["غرينادا","GD","1473","Grenada"],["غرينلاند","GL","299","Greenland"],["غواتيمالا","GT","502","Guatemala"],["غوادلوب","GP","590","Guadeloupe"],["غوام","GU","1671","Guam"],["غويانا الفرنسية","GF","594","French Guiana"],["غيانا","GY","592","Guyana"],["غيرنزي","GG","44","Guernsey"],["غينيا","GN","224","Guinea"],["غينيا الاستوائية","GQ","240","Equatorial Guinea"],["غينيا بيساو","GW","245","Guinea-Bissau"],["فانواتو","VU","678","Vanuatu"],["فرنسا","FR","33","France"],["فنزويلا","VE","58","Venezuela"],["فنلندا","FI","358","Finland"],["فيتنام","VN","84","Vietnam"],["فيجي","FJ","679","Fiji"],["قبرص","CY","357","Cyprus"],["قطر","QA","974","Qatar"],["قيرغيزستان","KG","996","Kyrgyzstan"],["كازاخستان","KZ","7","Kazakhstan"],["كاليدونيا الجديدة","NC","687","New Caledonia"],["كرواتيا","HR","385","Croatia"],["كمبوديا","KH","855","Cambodia"],["كندا","CA","1","Canada"],["كوبا","CU","53","Cuba"],["كوراساو","CW","599","Curaçao"],["كوريا الجنوبية","KR","82","South Korea"],["كوريا الشمالية","KP","850","North Korea"],["كوستاريكا","CR","506","Costa Rica"],["كولومبيا","CO","57","Colombia"],["كيريباتي","KI","686","Kiribati"],["كينيا","KE","254","Kenya"],["لاتفيا","LV","371","Latvia"],["لاوس","LA","856","Laos"],["لبنان","LB","961","Lebanon"],["لوكسمبورغ","LU","352","Luxembourg"],["ليبيا","LY","218","Libya"],["ليبيريا","LR","231","Liberia"],["ليتوانيا","LT","370","Lithuania"],["ليختنشتاين","LI","423","Liechtenstein"],["ليسوتو","LS","266","Lesotho"],["مالطا","MT","356","Malta"],["مالي","ML","223","Mali"],["ماليزيا","MY","60","Malaysia"],["مايوت","YT","262","Mayotte"],["مدغشقر","MG","261","Madagascar"],["مصر","EG","20","Egypt"],["مقدونيا الشمالية","MK","389","North Macedonia"],["ملاوي","MW","265","Malawi"],["منطقة ماكاو الإدارية الخاصة","MO","853","Macau"],["منغوليا","MN","976","Mongolia"],["موريتانيا","MR","222","Mauritania"],["موريشيوس","MU","230","Mauritius"],["موزمبيق","MZ","258","Mozambique"],["مولدوفا","MD","373","Moldova"],["موناكو","MC","377","Monaco"],["مونتسرات","MS","1664","Montserrat"],["ميانمار (بورما)","MM","95","Myanmar"],["ميكرونيزيا","FM","691","Micronesia"],["ناميبيا","NA","264","Namibia"],["ناورو","NR","674","Nauru"],["نيبال","NP","977","Nepal"],["نيجيريا","NG","234","Nigeria"],["نيكاراغوا","NI","505","Nicaragua"],["نيوزيلندا","NZ","64","New Zealand"],["نيوي","NU","683","Niue"],["هايتي","HT","509","Haiti"],["هندوراس","HN","504","Honduras"],["هنغاريا","HU","36","Hungary"],["هولندا","NL","31","Netherlands"],["هولندا الكاريبية","BQ","599","Caribbean Netherlands"],["هونغ كونغ الصينية (منطقة إدارية خاصة)","HK","852","Hong Kong"]];
+
+  const AR = /[\u0660-\u0669]/g;
+  const FA = /[\u06F0-\u06F9]/g;
+  const INVISIBLE = /[\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF\u00A0]/g;
+
+  const input = document.getElementById('phone');
+  const clean = document.getElementById('clean');
+  const form = document.getElementById('form');
+  const submit = document.getElementById('submit');
+  const error = document.getElementById('error');
+  const result = document.getElementById('result');
+  const code = document.getElementById('code');
+  const copy = document.getElementById('copy');
+  const countryBtn = document.getElementById('countryBtn');
+  const countryFlag = document.getElementById('countryFlag');
+  const countryDial = document.getElementById('countryDial');
+  const pop = document.getElementById('pop');
+  const popSearch = document.getElementById('popSearch');
+  const popList = document.getElementById('popList');
+
+  COUNTRIES.sort((a, b) => a[0].localeCompare(b[0], 'ar'));
+
+  let selected = COUNTRIES.find((row) => row[1] === 'EG') || COUNTRIES[0];
+  let activeIndex = 0;
+  let visible = [];
+
+  function flagUrl(code2) {
+    return 'https://flagcdn.com/w40/' + String(code2).toLowerCase() + '.png';
+  }
+
+  function digitsOf(raw) {
+    return String(raw || '')
+      .replace(AR, (d) => String(d.charCodeAt(0) - 0x0660))
+      .replace(FA, (d) => String(d.charCodeAt(0) - 0x06f0))
+      .replace(INVISIBLE, ' ')
+      .trim();
+  }
+
+  function normalize(raw, dial) {
+    const text = digitsOf(raw);
+    if (!text) return { ok: false, reason: 'empty' };
+
+    const hadPlus = /^\+/.test(text);
+    let digits = text.replace(/\D/g, '');
+    if (!digits) return { ok: false, reason: 'no-digits' };
+
+    if (digits.startsWith('00')) digits = digits.replace(/^0+/, '');
+    if (digits.startsWith('0')) digits = dial + digits.replace(/^0+/, '');
+    else if (!hadPlus && !digits.startsWith(dial) && digits.length <= 10) digits = dial + digits;
+    if (digits.startsWith('0')) digits = digits.replace(/^0+/, '');
+
+    const min = hadPlus ? 9 : 10;
+    if (!/^\d+$/.test(digits) || digits.length < min || digits.length > 15) return { ok: false, reason: 'length', digits };
+    return { ok: true, digits };
+  }
+
+  function pretty(digits) {
+    if (!digits) return '—';
+    return '+' + digits.replace(/(\d{3})(\d{3})(\d+)/, '$1 $2 $3');
+  }
+
+  function paintCountry() {
+    countryFlag.src = flagUrl(selected[1]);
+    countryFlag.alt = selected[1];
+    countryDial.textContent = '+' + selected[2];
+  }
+
+  function refresh() {
+    const parsed = normalize(input.value, selected[2]);
+    clean.textContent = parsed.ok ? pretty(parsed.digits) : '—';
+  }
+
+  function showError(text) {
+    error.textContent = text;
+    error.hidden = false;
+  }
+
+  function clearError() {
+    error.hidden = true;
+    error.textContent = '';
+  }
+
+  function renderList(query) {
+    const term = String(query || '').trim().toLowerCase();
+    visible = COUNTRIES.filter((row) => {
+      if (!term) return true;
+      return row[0].includes(term) || row[3].toLowerCase().includes(term) || row[1].toLowerCase().includes(term) || ('+' + row[2]).includes(term) || row[2].includes(term.replace('+', ''));
+    });
+    activeIndex = 0;
+    popList.innerHTML = '';
+
+    if (!visible.length) {
+      const empty = document.createElement('li');
+      empty.className = 'pop-empty';
+      empty.textContent = 'مفيش دولة بالاسم ده';
+      popList.appendChild(empty);
+      return;
+    }
+
+    visible.forEach((row, index) => {
+      const item = document.createElement('li');
+      item.setAttribute('role', 'option');
+      item.setAttribute('aria-selected', String(row[1] === selected[1]));
+      if (index === activeIndex) item.classList.add('is-active');
+      const flag = document.createElement('img');
+      flag.className = 'flag';
+      flag.src = flagUrl(row[1]);
+      flag.alt = row[1];
+      flag.loading = 'lazy';
+      flag.width = 22;
+      flag.height = 16;
+      const name = document.createElement('span');
+      name.className = 'name';
+      name.textContent = row[0];
+      const dial = document.createElement('span');
+      dial.className = 'pop-code';
+      dial.setAttribute('dir', 'ltr');
+      dial.textContent = '+' + row[2];
+      item.append(flag, name, dial);
+      item.addEventListener('mousedown', (event) => {
+        event.preventDefault();
+        choose(row);
+      });
+      popList.appendChild(item);
+    });
+  }
+
+  function choose(row) {
+    selected = row;
+    paintCountry();
+    closePop();
+    refresh();
+    input.focus();
+  }
+
+  function openPop() {
+    pop.hidden = false;
+    countryBtn.setAttribute('aria-expanded', 'true');
+    popSearch.value = '';
+    renderList('');
+    popSearch.focus();
+  }
+
+  function closePop() {
+    pop.hidden = true;
+    countryBtn.setAttribute('aria-expanded', 'false');
+  }
+
+  countryBtn.addEventListener('click', () => {
+    if (pop.hidden) openPop();
+    else closePop();
+  });
+
+  popSearch.addEventListener('input', () => renderList(popSearch.value));
+
+  popSearch.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      closePop();
+      countryBtn.focus();
+      return;
+    }
+    if (!visible.length) return;
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      activeIndex = (activeIndex + (event.key === 'ArrowDown' ? 1 : -1) + visible.length) % visible.length;
+      [...popList.children].forEach((item, index) => item.classList.toggle('is-active', index === activeIndex));
+      popList.children[activeIndex]?.scrollIntoView({ block: 'nearest' });
+      return;
+    }
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      choose(visible[activeIndex]);
+    }
+  });
+
+  document.addEventListener('click', (event) => {
+    if (!pop.hidden && !pop.contains(event.target) && !countryBtn.contains(event.target)) closePop();
+  });
+
+  input.addEventListener('input', () => {
+    refresh();
+    clearError();
+  });
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    clearError();
+    result.hidden = true;
+
+    const parsed = normalize(input.value, selected[2]);
+    if (!parsed.ok) {
+      showError('الرقم مش مكتمل — اكتبه بالصيغة الدولية مثل +201064519768');
+      input.focus();
+      return;
+    }
+
+    submit.disabled = true;
+    const label = submit.textContent;
+    submit.textContent = 'بنجهز الكود...';
+
+    try {
+      const response = await fetch('/api/pair', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ number: parsed.digits, country: selected[2] })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.ok) throw new Error(data.error || 'مقدرتش أطلع الكود دلوقتي');
+
+      code.textContent = data.display || data.code;
+      result.hidden = false;
+      result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    } catch (failure) {
+      showError(failure.message || 'حصل خطأ — جرب تاني');
+    } finally {
+      submit.disabled = false;
+      submit.textContent = label;
+    }
+  });
+
+  copy.addEventListener('click', async () => {
+    const text = code.textContent.trim();
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        const area = document.createElement('textarea');
+        area.value = text;
+        area.setAttribute('readonly', '');
+        area.style.position = 'fixed';
+        area.style.opacity = '0';
+        document.body.appendChild(area);
+        area.select();
+        document.execCommand('copy');
+        document.body.removeChild(area);
+      }
+      const previous = copy.textContent;
+      copy.textContent = 'اتنسخ';
+      setTimeout(() => { copy.textContent = previous; }, 1600);
+    } catch {
+      showError('مقدرتش أنسخ — اختار الكود وانسخه بإيدك');
+    }
+  });
+
+  paintCountry();
+  refresh();
+</script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+{
+  "name": "newwa",
+  "version": "1.0.0",
+  "private": true,
+  "description": "WhatsApp bot base: index, handler, settings, lib, plugins",
+  "type": "module",
+  "main": "index.js",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "start": "node index.js",
+    "test": "node test/run.js",
+    "bench": "node test/bench.js",
+    "syntax": "node test/syntax.js"
+  },
+  "dependencies": {
+    "@whiskeysockets/baileys": "7.3.1",
+    "awesome-phonenumber": "^7.8.0",
+    "axios": "^1.22.0",
+    "cfonts": "^3.3.0",
+    "cheerio": "^1.2.0",
+    "moment": "^2.31.0",
+    "moment-timezone": "^0.6.6",
+    "sharp": "^0.33.5",
+    "syntax-error": "^1.4.0"
+  },
+  "optionalDependencies": {
+    "@tensorflow/tfjs": "^3.18.0",
+    "nsfwjs": "^2.4.2"
+  }
+}
